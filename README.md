@@ -144,6 +144,10 @@ Fill in the dummy details, click through the checkout steps, choose Klarna payme
   * Finalizes the order inside Klarna's system.
 * **Capture Order:** `POST /klarna/capture-order/:orderId`
   * Captures the funds from the client's authorized order. Marks payment as finished/completed.
+* **Cancel Order:** `POST /klarna/cancel-order/:orderId`
+  * Cancels the placed/authorized order and releases the hold on customer's funds.
+* **Refund Order:** `POST /klarna/refund-order/:orderId`
+  * Refunds the captured funds of the completed order back to the customer's account.
 
 ---
 
@@ -262,6 +266,69 @@ app.post('/klarna/capture-order/:orderId', async (req, res) => {
     const captureId = response.headers.get('capture-id') || '';
     order.status = 'captured';
     res.json({ message: 'Order captured', capture_id: captureId, klarna_order_id: order.klarnaOrderId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 5. Cancel Order (Before Capture)
+app.post('/klarna/cancel-order/:orderId', async (req, res) => {
+  try {
+    const order = orders.find(o => o.id === req.params.orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    const response = await fetch(`${KLARNA_BASE_URL}/ordermanagement/v1/orders/${order.klarnaOrderId}/cancel`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': authHeader,
+        'Klarna-Idempotency-Key': uuidv4()
+      },
+      body: JSON.stringify({})
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      return res.status(response.status).json(error);
+    }
+
+    order.status = 'cancelled';
+    res.json({ message: 'Order cancelled successfully', klarna_order_id: order.klarnaOrderId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 6. Refund Order (After Capture)
+app.post('/klarna/refund-order/:orderId', async (req, res) => {
+  try {
+    const order = orders.find(o => o.id === req.params.orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    const body = {
+      refunded_amount: order.amount,
+      description: 'Refunding payment',
+      order_lines: order.order_lines.map(item => ({ ...item, tax_rate: 0, total_tax_amount: 0 }))
+    };
+
+    const response = await fetch(`${KLARNA_BASE_URL}/ordermanagement/v1/orders/${order.klarnaOrderId}/refunds`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': authHeader,
+        'Klarna-Idempotency-Key': uuidv4()
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      return res.status(response.status).json(error);
+    }
+
+    const refundId = response.headers.get('refund-id') || '';
+    order.status = 'refunded';
+    res.json({ message: 'Order refunded successfully', refund_id: refundId, klarna_order_id: order.klarnaOrderId });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

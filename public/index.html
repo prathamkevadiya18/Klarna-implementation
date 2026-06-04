@@ -208,6 +208,33 @@
       box-shadow: 0 10px 25px rgba(255, 179, 198, 0.4);
     }
 
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
@@ -357,9 +384,14 @@
       
       <div class="divider"></div>
       
-      <button class="btn btn-primary" id="captureBtn" onclick="captureOrder()">
-        💰 Capture Payment (Paisa Kato)
-      </button>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="captureBtn" onclick="captureOrder()">
+          💰 Capture (Paisa Kato)
+        </button>
+        <button class="btn btn-secondary" id="cancelBtn" onclick="cancelOrder()">
+          🚫 Cancel Order
+        </button>
+      </div>
     </div>
 
     <!-- Step 4: Success & Captured -->
@@ -367,10 +399,38 @@
       <div class="card-title">
         <span class="step">✓</span> Payment Captured (Completed)
       </div>
-      <div class="status success">
+      <div id="step4-status" class="status success">
         🚀 Funds captured successfully! The order is fully paid.
       </div>
       <div id="capture-details-display" class="order-id-display"></div>
+
+      <div class="divider"></div>
+
+      <button class="btn btn-danger" id="refundBtn" onclick="refundOrder()">
+        💸 Refund Payment (Refund Paisa)
+      </button>
+    </div>
+
+    <!-- Step 5: Order Cancelled -->
+    <div class="card hidden" id="step5-card">
+      <div class="card-title">
+        <span class="step">✕</span> Order Cancelled
+      </div>
+      <div class="status error">
+        🚫 This order has been cancelled and the authorization is released.
+      </div>
+      <div id="cancel-details-display" class="order-id-display"></div>
+    </div>
+
+    <!-- Step 6: Payment Refunded -->
+    <div class="card hidden" id="step6-card">
+      <div class="card-title">
+        <span class="step">✓</span> Payment Refunded
+      </div>
+      <div class="status info">
+        💸 The payment has been fully refunded to the customer.
+      </div>
+      <div id="refund-details-display" class="order-id-display"></div>
     </div>
   </div>
 
@@ -568,6 +628,88 @@
         status.innerHTML = '❌ Capture failed: ' + err.message;
         btn.disabled = false;
         btn.innerHTML = '💰 Capture Payment (Paisa Kato)';
+      }
+    }
+
+    // Cancel the placed/authorized order
+    async function cancelOrder() {
+      const btn = document.getElementById('cancelBtn');
+      const captureBtn = document.getElementById('captureBtn');
+      const status = document.getElementById('step3-status');
+
+      btn.disabled = true;
+      captureBtn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Cancelling...';
+      status.className = 'status info';
+      status.innerHTML = '⏳ Sending cancel request to Klarna...';
+
+      try {
+        const cancelRes = await fetch(`${API}/klarna/cancel-order/${orderId}`, {
+          method: 'POST',
+        });
+
+        if (!cancelRes.ok) {
+          const errData = await cancelRes.json();
+          throw new Error(errData.message || 'Failed to cancel order');
+        }
+
+        const cancelData = await cancelRes.json();
+
+        // Transition to Step 5
+        document.getElementById('step3-card').classList.add('hidden');
+        document.getElementById('step5-card').classList.remove('hidden');
+
+        document.getElementById('cancel-details-display').innerHTML =
+          `<strong>Local Order ID:</strong><br>${orderId}<br><br>` +
+          `<strong>Klarna Order ID:</strong><br>${cancelData.klarna_order_id}<br><br>` +
+          `🛑 The order has been cancelled and the funds authorization has been released.`;
+
+      } catch (err) {
+        status.className = 'status error';
+        status.innerHTML = '❌ Cancel failed: ' + err.message;
+        btn.disabled = false;
+        captureBtn.disabled = false;
+        btn.innerHTML = '🚫 Cancel Order';
+      }
+    }
+
+    // Refund the captured order
+    async function refundOrder() {
+      const btn = document.getElementById('refundBtn');
+      const status = document.getElementById('step4-status');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Refunding...';
+      status.className = 'status info';
+      status.innerHTML = '⏳ Sending refund request to Klarna...';
+
+      try {
+        const refundRes = await fetch(`${API}/klarna/refund-order/${orderId}`, {
+          method: 'POST',
+        });
+
+        if (!refundRes.ok) {
+          const errData = await refundRes.json();
+          throw new Error(errData.message || 'Failed to refund order');
+        }
+
+        const refundData = await refundRes.json();
+
+        // Transition to Step 6
+        document.getElementById('step4-card').classList.add('hidden');
+        document.getElementById('step6-card').classList.remove('hidden');
+
+        document.getElementById('refund-details-display').innerHTML =
+          `<strong>Local Order ID:</strong><br>${orderId}<br><br>` +
+          `<strong>Klarna Order ID:</strong><br>${refundData.klarna_order_id}<br><br>` +
+          `<strong>Refund ID:</strong><br>${refundData.refund_id || 'N/A'}<br><br>` +
+          `💸 The payment has been fully refunded! The refund will be credited back to the customer's account.`;
+
+      } catch (err) {
+        status.className = 'status error';
+        status.innerHTML = '❌ Refund failed: ' + err.message;
+        btn.disabled = false;
+        btn.innerHTML = '💸 Refund Payment (Refund Paisa)';
       }
     }
   </script>

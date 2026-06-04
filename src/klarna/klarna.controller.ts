@@ -24,4 +24,16 @@ export class KlarnaController {
   async captureOrder(@Param('orderId') orderId: string) {
     return this.klarnaService.captureOrder(orderId);
   }
+
+  // Placed order ko cancel/release karo
+  @Post('cancel-order/:orderId')
+  async cancelOrder(@Param('orderId') orderId: string) {
+    return this.klarnaService.cancelOrder(orderId);
+  }
+
+  // Captured order ko refund karo
+  @Post('refund-order/:orderId')
+  async refundOrder(@Param('orderId') orderId: string) {
+    return this.klarnaService.refundOrder(orderId);
+  }
 }

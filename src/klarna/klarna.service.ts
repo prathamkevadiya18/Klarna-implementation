@@ -165,4 +165,93 @@ export class KlarnaService {
       klarna_order_id: order.klarnaOrderId,
     };
   }
+
+  async cancelOrder(orderId: string) {
+    const order = this.ordersService.findOne(orderId);
+    if (!order.klarnaOrderId) {
+      throw new Error(`Order "${orderId}" has no Klarna order ID. Place the order first.`);
+    }
+
+    const response = await fetch(
+      `${this.baseUrl}/ordermanagement/v1/orders/${order.klarnaOrderId}/cancel`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: this.authHeader,
+          'Klarna-Idempotency-Key': uuidv4(),
+        },
+        body: JSON.stringify({}),
+      },
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(
+        `Klarna cancel order failed: ${response.status} - ${JSON.stringify(error)}`,
+      );
+    }
+
+    this.ordersService.update(orderId, {
+      status: 'cancelled',
+    });
+
+    return {
+      message: 'Order cancelled successfully',
+      klarna_order_id: order.klarnaOrderId,
+    };
+  }
+
+  async refundOrder(orderId: string) {
+    const order = this.ordersService.findOne(orderId);
+    if (!order.klarnaOrderId) {
+      throw new Error(`Order "${orderId}" has no Klarna order ID. Place the order first.`);
+    }
+
+    const body = {
+      refunded_amount: order.amount,
+      description: 'Refunding payment for order',
+      order_lines: order.order_lines.map((item) => ({
+        name: item.name,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        total_amount: item.total_amount,
+        tax_rate: 0,
+        total_tax_amount: 0,
+      })),
+    };
+
+    const response = await fetch(
+      `${this.baseUrl}/ordermanagement/v1/orders/${order.klarnaOrderId}/refunds`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: this.authHeader,
+          'Klarna-Idempotency-Key': uuidv4(),
+        },
+        body: JSON.stringify(body),
+      },
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(
+        `Klarna refund failed: ${response.status} - ${JSON.stringify(error)}`,
+      );
+    }
+
+    const refundId = response.headers.get('refund-id') || response.headers.get('Refund-Id') || '';
+
+    this.ordersService.update(orderId, {
+      status: 'refunded',
+      klarnaRefundId: refundId,
+    });
+
+    return {
+      message: 'Order refunded successfully',
+      refund_id: refundId,
+      klarna_order_id: order.klarnaOrderId,
+    };
+  }
 }
