@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klarna Payment</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .logo-section {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .logo-section h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .logo-section p {
+      color: #64748b;
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 16px -6px rgba(0, 0, 0, 0.03);
+      margin-bottom: 24px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.08), 0 10px 20px -8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title .step {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      color: #0f172a;
+      font-size: 15px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 400;
+      outline: none;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .form-group input:focus {
+      background: #ffffff;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .product-preview {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+
+    .product-icon {
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 82, 246, 0.1));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .product-info h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .product-info p {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .product-price {
+      margin-left: auto;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-klarna {
+      background: #ffb3c6;
+      color: #1c1c1c;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-klarna:hover {
+      background: #ff9eb8;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 179, 198, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status {
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .status.success {
+      display: block;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .status.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .status.info {
+      display: block;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    #klarna-container {
+      min-height: 0;
+      transition: all 0.3s;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    .divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 24px 0;
+    }
+
+    .order-id-display {
+      font-family: monospace;
+      font-size: 13px;
+      color: #334155;
+      word-break: break-all;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="logo-section">
+      <h1>Klarna Checkout</h1>
+      <p>Secure payment powered by Klarna</p>
+    </div>
+
+    <!-- Step 1: Order Details -->
+    <div class="card" id="step1-card">
+      <div class="card-title">
+        <span class="step">1</span> Order Details
+      </div>
+
+      <div class="product-preview">
+        <div class="product-icon">👢</div>
+        <div class="product-info">
+          <h3>Premium Leather Boots</h3>
+          <p>Qty: 1</p>
+        </div>
+        <div class="product-price">$120.00</div>
+      </div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="name" value="Rahul Sharma" placeholder="Your name">
+      </div>
+
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" id="address" value="123, MG Road, Delhi" placeholder="Shipping address">
+      </div>
+
+      <div id="step1-status" class="status"></div>
+
+      <button class="btn btn-primary" id="createOrderBtn" onclick="createOrder()">
+        Create Order & Continue
+      </button>
+    </div>
+
+    <!-- Step 2: Klarna Payment -->
+    <div class="card hidden" id="step2-card">
+      <div class="card-title">
+        <span class="step">2</span> Pay with Klarna
+      </div>
+
+      <div id="step2-status" class="status"></div>
+
+      <div id="klarna-container"></div>
+
+      <button class="btn btn-klarna hidden" id="payBtn" onclick="authorize()">
+        ✨ Complete Payment
+      </button>
+    </div>
+
+    <!-- Step 3: Order Placed (Authorized) -->
+    <div class="card hidden" id="step3-card">
+      <div class="card-title">
+        <span class="step">3</span> Order Placed (Authorized)
+      </div>
+      <div id="step3-status" class="status success">
+        🎉 Order placed successfully! The order is authorized but not captured yet.
+      </div>
+      <div id="auth-token-display" class="order-id-display"></div>
+      
+      <div class="divider"></div>
+      
+      <button class="btn btn-primary" id="captureBtn" onclick="captureOrder()">
+        💰 Capture Payment (Paisa Kato)
+      </button>
+    </div>
+
+    <!-- Step 4: Success & Captured -->
+    <div class="card hidden" id="step4-card">
+      <div class="card-title">
+        <span class="step">✓</span> Payment Captured (Completed)
+      </div>
+      <div class="status success">
+        🚀 Funds captured successfully! The order is fully paid.
+      </div>
+      <div id="capture-details-display" class="order-id-display"></div>
+    </div>
+  </div>
+
+  <!-- Klarna JS SDK -->
+  <script src="https://x.klarnacdn.net/kp/lib/v1/api.js" async></script>
+
+  <script>
+    const API = 'http://localhost:3000';
+    let orderId = null;
+    let clientToken = null;
+
+    // Step 1: Create order → get order_id → create Klarna session → get client_token
+    async function createOrder() {
+      const btn = document.getElementById('createOrderBtn');
+      const status = document.getElementById('step1-status');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Creating order...';
+      status.className = 'status';
+
+      try {
+        // 1. Create order
+        const orderRes = await fetch(`${API}/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('name').value,
+            address: document.getElementById('address').value,
+            amount: 12000,
+            currency: 'USD',
+            order_lines: [
+              {
+                name: 'Premium Leather Boots',
+                quantity: 1,
+                unit_price: 12000,
+                total_amount: 12000,
+              },
+            ],
+          }),
+        });
+        const order = await orderRes.json();
+        orderId = order.id;
+
+        status.className = 'status success';
+        status.innerHTML = '✅ Order created!';
+
+        // 2. Create Klarna session
+        btn.innerHTML = '<div class="spinner"></div> Creating Klarna session...';
+
+        const sessionRes = await fetch(`${API}/klarna/create-session/${orderId}`, {
+          method: 'POST',
+        });
+        const session = await sessionRes.json();
+        clientToken = session.client_token;
+
+        status.innerHTML = '✅ Order created! Klarna session ready.';
+
+        // 3. Show Step 2
+        document.getElementById('step2-card').classList.remove('hidden');
+
+        // 4. Initialize Klarna widget
+        initKlarna(clientToken);
+
+      } catch (err) {
+        status.className = 'status error';
+        status.innerHTML = '❌ Error: ' + err.message;
+        btn.disabled = false;
+        btn.innerHTML = 'Create Order & Continue';
+      }
+    }
+
+    // Initialize Klarna payment widget
+    function initKlarna(token) {
+      const step2Status = document.getElementById('step2-status');
+      step2Status.className = 'status info';
+      step2Status.innerHTML = '⏳ Loading Klarna payment widget...';
+
+      Klarna.Payments.init({ client_token: token });
+
+      Klarna.Payments.load(
+        {
+          container: '#klarna-container',
+          payment_method_category: 'pay_over_time',
+        },
+        {},
+        function (res) {
+          if (res.show_form) {
+            step2Status.className = 'status success';
+            step2Status.innerHTML = '✅ Fill in your details below and click Pay';
+            document.getElementById('payBtn').classList.remove('hidden');
+          } else {
+            step2Status.className = 'status error';
+            step2Status.innerHTML = '❌ Klarna widget could not be loaded';
+          }
+        }
+      );
+    }
+
+    // Authorize payment
+    function authorize() {
+      const btn = document.getElementById('payBtn');
+      const step2Status = document.getElementById('step2-status');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Authorizing...';
+
+      Klarna.Payments.authorize(
+        { payment_method_category: 'pay_over_time' },
+        {},
+        async function (res) {
+          if (res.approved) {
+            step2Status.className = 'status info';
+            step2Status.innerHTML = '⏳ Authorization approved! Placing order on Klarna...';
+            btn.innerHTML = '<div class="spinner"></div> Placing order...';
+
+            try {
+              const placeOrderRes = await fetch(`${API}/klarna/place-order/${orderId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  authorization_token: res.authorization_token
+                })
+              });
+
+              if (!placeOrderRes.ok) {
+                const errData = await placeOrderRes.json();
+                throw new Error(errData.message || 'Failed to place order');
+              }
+
+              const placedOrder = await placeOrderRes.json();
+
+              // Show success
+              document.getElementById('step2-card').classList.add('hidden');
+              document.getElementById('step3-card').classList.remove('hidden');
+              document.getElementById('auth-token-display').innerHTML =
+                `<strong>Local Order ID:</strong><br>${orderId}<br><br>` +
+                `<strong>Klarna Order ID:</strong><br>${placedOrder.order_id}<br><br>` +
+                `<strong>Fraud Status:</strong> ${placedOrder.fraud_status}<br><br>` +
+                `🎉 The order has been successfully placed and is now visible in your Klarna Merchant Portal!`;
+            } catch (err) {
+              step2Status.className = 'status error';
+              step2Status.innerHTML = '❌ Order placement failed: ' + err.message;
+              btn.disabled = false;
+              btn.innerHTML = '✨ Complete Payment';
+            }
+          } else if (res.show_form) {
+            step2Status.className = 'status error';
+            step2Status.innerHTML = '❌ Payment not approved. Please try again.';
+            btn.disabled = false;
+            btn.innerHTML = '✨ Complete Payment';
+          } else {
+            step2Status.className = 'status error';
+            step2Status.innerHTML = '❌ Payment failed: ' + (res.error?.invalid_fields?.join(', ') || 'Unknown error');
+            btn.disabled = false;
+            btn.innerHTML = '✨ Complete Payment';
+          }
+        }
+      );
+    }
+
+    // Step 3: Capture the placed order
+    async function captureOrder() {
+      const btn = document.getElementById('captureBtn');
+      const status = document.getElementById('step3-status');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Capturing payment...';
+      status.className = 'status info';
+      status.innerHTML = '⏳ Sending capture request to Klarna...';
+
+      try {
+        const captureRes = await fetch(`${API}/klarna/capture-order/${orderId}`, {
+          method: 'POST',
+        });
+
+        if (!captureRes.ok) {
+          const errData = await captureRes.json();
+          throw new Error(errData.message || 'Failed to capture order');
+        }
+
+        const captureData = await captureRes.json();
+
+        // Transition to Step 4
+        document.getElementById('step3-card').classList.add('hidden');
+        document.getElementById('step4-card').classList.remove('hidden');
+
+        document.getElementById('capture-details-display').innerHTML =
+          `<strong>Local Order ID:</strong><br>${orderId}<br><br>` +
+          `<strong>Klarna Order ID:</strong><br>${captureData.klarna_order_id}<br><br>` +
+          `<strong>Capture ID:</strong><br>${captureData.capture_id || 'N/A'}<br><br>` +
+          `🎉 The payment has been captured! The money has been charged from the customer and order status is marked as COMPLETED in your Klarna Merchant Portal.`;
+
+      } catch (err) {
+        status.className = 'status error';
+        status.innerHTML = '❌ Capture failed: ' + err.message;
+        btn.disabled = false;
+        btn.innerHTML = '💰 Capture Payment (Paisa Kato)';
+      }
+    }
+  </script>
+
+</body>
+</html>
