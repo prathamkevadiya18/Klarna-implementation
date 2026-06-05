@@ -1,2 +1,5 @@
-# Exclude frontend HTML/CSS/JS files from GitHub language statistics
-frontend/** linguist-vendored
+# Exclude public HTML/CSS/JS files from GitHub language statistics
+public/** linguist-vendored
+
+# Exclude eslint config from language statistics
+eslint.config.mjs linguist-vendored
